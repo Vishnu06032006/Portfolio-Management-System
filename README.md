@@ -8,3 +8,4 @@ Run the full build, 24-month simulation, and test suite (completes well within t
 
 ```bash
 docker compose up --build --abort-on-container-exit"# Portfolio-Management-System" 
+"# yubi-challenge-5" 
