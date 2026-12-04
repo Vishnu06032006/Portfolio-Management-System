@@ -1,0 +1,34 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: yubi_p5_postgres
+    environment:
+      POSTGRES_USER: yubi_user
+      POSTGRES_PASSWORD: yubi_password
+      POSTGRES_DB: yubi_portfolio
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U yubi_user -d yubi_portfolio"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: yubi_p5_engine
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://yubi_user:yubi_password@db:5432/yubi_portfolio
+      SIMULATION_SEED: "42"
+      SIMULATION_MONTHS: "24"
+      SIMULATION_SHOCK_DAY: "252"
+      INITIAL_CAPITAL: "100000.0"
+    volumes:
+      - ./reports:/app/reports
+      - ./data:/app/data
+    command: ["sh", "-c", "python -m src.main && pytest -q"]
